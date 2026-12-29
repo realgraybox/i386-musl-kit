@@ -49,13 +49,25 @@ get() {	# file url
 	wget -O "$SRC/$1.part" "$2/$1" || die "cannot get $1, put it in $SRC"
 	mv "$SRC/$1.part" "$SRC/$1"
 }
-check() {	# file sum-program sum
+check() {	# file sum-program accepted-sum...
 	[ "$CHECK" = no ] && return 0
-	command -v $2 > /dev/null 2>&1 || { echo "no $2, $1 is not checked"; return 0; }
-	[ "$($2 < "$SRC/$1" | cut -d' ' -f1)" = $3 ] || die "$SRC/$1 is not the released file (wrong $2)"
+	f=$1; prog=$2; shift 2
+	command -v $prog > /dev/null 2>&1 || { echo "no $prog, $f is not checked"; return 0; }
+	sum=$($prog < "$SRC/$f" | cut -d' ' -f1)
+	for ok in "$@"; do
+		[ "$sum" = "$ok" ] && return 0
+	done
+	die "$SRC/$f is not a released file.
+Its $prog is $sum
+Remove it to download it again, or use CHECK=no if you know that it is right."
 }
 [ -f "$SRC/$BINUTILS.tar.bz2" ] || get $BINUTILS.tar.bz2 https://ftp.gnu.org/gnu/binutils
-check $BINUTILS.tar.bz2 sha256sum 3e8225b4d7ace0a2039de752e11fd6922d3b89a7259a292c347391c4788739f6
+# two released files have this name: ftp.gnu.org has the one from August 2011, with
+# some source files that were missing (also called 2.19.1a), other places have the
+# first one from February 2009
+check $BINUTILS.tar.bz2 sha256sum \
+	2dbd2c554b70d915c5b32fcfd401d03afcbf202529059c7a80af3993885ad1c2 \
+	3e8225b4d7ace0a2039de752e11fd6922d3b89a7259a292c347391c4788739f6
 [ -f "$SRC/$GCC.tar.bz2" ] || get $GCC.tar.bz2 https://ftp.gnu.org/gnu/gcc/$GCC
 check $GCC.tar.bz2 md5sum e744b30c834360fccac41eb7269a3011
 

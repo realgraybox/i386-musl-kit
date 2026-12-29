@@ -36,4 +36,6 @@ from the GNU autotools, with their usual exceptions.
 gcc and binutils are under the GPL. Whoever gets the compiled toolchain must be
 able to get the sources as well: this repository together with
 `gcc-3.4.3.tar.bz2` and `binutils-2.19.1.tar.bz2`. The simplest is to put those two
-files next to the binary, in the same release.
+files next to the binary, in the same release. Use the binutils file from
+ftp.gnu.org: it is from August 2011 and has some source files that were missing in
+the first one from 2009.
