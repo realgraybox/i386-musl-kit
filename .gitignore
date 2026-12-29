@@ -1,0 +1,6 @@
+/work/
+/work.*/
+/i386-musl/
+/static/
+/sources/*.tar.*
+/sources/*.part

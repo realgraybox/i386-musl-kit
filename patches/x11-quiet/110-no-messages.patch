@@ -1,0 +1,78 @@
+diff -urN b/src/XlibInt.c c/src/XlibInt.c
+--- b/src/XlibInt.c	2006-06-30 04:43:20.000000000 +0200
++++ c/src/XlibInt.c	2026-12-29 08:15:16.606601387 +0100
+@@ -1550,8 +1550,10 @@
+        return (dpy->resource_base + id);
+    }
+    if (id != 0x10000000) {
++#ifndef TINY
+        (void) fprintf(stderr,
+ 		      "Xlib: resource ID allocation space exhausted!\n");
++#endif
+        id = 0x10000000;
+        dpy->resource_id = id >> dpy->resource_shift;
+    }
+@@ -1642,10 +1644,12 @@
+     if (newseq < lastseq) {
+ 	newseq += 0x10000;
+ 	if (newseq > dpy->request) {
++#ifndef TINY
+ 	    (void) fprintf (stderr, 
+ 	    "Xlib: sequence lost (0x%lx > 0x%lx) in reply type 0x%x!\n",
+ 			    newseq, dpy->request, 
+ 			    (unsigned int) rep->type);
++#endif
+ 	    newseq -= 0x10000;
+ 	}
+     }
+@@ -1865,9 +1869,11 @@
+     if (!consumed) {
+ 	if (!discard)
+ 	    return buf;
++#ifndef TINY
+ 	(void) fprintf(stderr, 
+ 		       "Xlib: unexpected async reply (sequence 0x%lx)!\n",
+ 		       dpy->last_request_read);
++#endif	
+ #ifdef XTHREADS
+ #ifdef XTHREADS_DEBUG
+ 	printf("thread %x, unexpected async reply\n", XThread_Self());
+@@ -2694,10 +2700,13 @@
+ 	Display *dpy)
+ {
+ 	if (ECHECK(EPIPE)) {
++#ifndef TINY
+ 	    (void) fprintf (stderr,
+ 	"X connection to %s broken (explicit kill or server shutdown).\r\n",
+ 			    DisplayString (dpy));
++#endif
+ 	} else {
++#ifndef TINY
+ 	    (void) fprintf (stderr, 
+ 			"XIO:  fatal IO error %d (%s) on X server \"%s\"\r\n",
+ #ifdef WIN32
+@@ -2710,7 +2719,7 @@
+ 	 "      after %lu requests (%lu known processed) with %d events remaining.\r\n",
+ 			NextRequest(dpy) - 1, LastKnownRequestProcessed(dpy),
+ 			QLength(dpy));
+-
++#endif
+ 	}
+ 	exit(1);
+         return(0); /* dummy - function should never return */
+@@ -2722,6 +2731,7 @@
+     XErrorEvent *event,
+     FILE *fp)
+ {
++#ifndef TINY
+     char buffer[BUFSIZ];
+     char mesg[BUFSIZ];
+     char number[32];
+@@ -2825,6 +2835,7 @@
+     (void) fprintf(fp, mesg, dpy->request);
+     fputs("\n", fp);
+     if (event->error_code == BadImplementation) return 0;
++#endif //not TINY
+     return 1;
+ }
+ 

@@ -1,0 +1,11 @@
+--- a/include/sys/types.h
++++ b/include/sys/types.h
+@@ -69,6 +69,8 @@
+ typedef unsigned long long u_quad_t;
+ #include <endian.h>
+ #include <sys/select.h>
++/* major, minor and makedev, where software from before 2015 looks for them */
++#include <sys/sysmacros.h>
+ #endif
+ 
+ #if defined(_LARGEFILE64_SOURCE)

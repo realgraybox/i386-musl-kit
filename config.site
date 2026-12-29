@@ -1,0 +1,18 @@
+# Answers that configure scripts cannot find out when cross compiling, and
+# then guess wrong for musl.  Read through CONFIG_SITE for every target package.
+
+# otherwise old packages use their own mktime.c, which needs a 32-bit time_t
+ac_cv_func_working_mktime=yes
+
+# otherwise gnulib replaces fflush() and fseeko() with code that has to know
+# the inside of FILE
+gl_cv_func_fflush_stdin=yes
+
+# there is no dynamic loader, so libtool packages should not try (an explicit
+# --enable-shared still wins)
+if test -z "$enable_shared"; then enable_shared=no; fi
+
+# gcc 3.4 has no __sync functions, but the check for them passes by mistake
+# when --gc-sections is in LDFLAGS (fontconfig, harfbuzz)
+fc_cv_have_intel_atomic_primitives=false
+hb_cv_have_intel_atomic_primitives=false

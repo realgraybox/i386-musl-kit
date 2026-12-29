@@ -1,0 +1,3 @@
+# keep every file exactly as it is
+* -text
+sources/** linguist-vendored

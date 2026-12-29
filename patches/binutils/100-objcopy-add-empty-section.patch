@@ -1,0 +1,26 @@
+--- a/binutils/objcopy.c	2026-12-28 18:01:15.960280976 +0100
++++ b/binutils/objcopy.c	2026-12-28 18:01:15.973068331 +0100
+@@ -3035,8 +3035,10 @@
+ 	    if (s == NULL)
+ 	      fatal (_("bad format for %s"), "--add-section");
+ 
+-	    size = get_file_size (s + 1);
+-	    if (size < 1)
++	    /* An empty section: --add-section .note.GNU-stack=/dev/null  */
++	    if (strcmp (s + 1, "/dev/null") == 0)
++	      size = 0;
++	    else if ((size = get_file_size (s + 1)) < 1)
+ 	      {
+ 		status = 1;
+ 		break;
+@@ -3060,8 +3062,8 @@
+ 	      fatal (_("cannot open: %s: %s"),
+ 		     pa->filename, strerror (errno));
+ 
+-	    if (fread (pa->contents, 1, pa->size, f) == 0
+-		|| ferror (f))
++	    if (size > 0
++		&& (fread (pa->contents, 1, pa->size, f) == 0 || ferror (f)))
+ 	      fatal (_("%s: fread failed"), pa->filename);
+ 
+ 	    fclose (f);

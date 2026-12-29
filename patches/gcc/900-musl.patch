@@ -1,0 +1,110 @@
+--- a/gcc/config/i386/linux.h
++++ b/gcc/config/i386/linux.h
+@@ -245,10 +245,10 @@
+       {									\
+ 	struct rt_sigframe {						\
+ 	  int sig;							\
+-	  struct siginfo *pinfo;					\
++	  siginfo_t *pinfo;					\
+ 	  void *puc;							\
+-	  struct siginfo info;						\
+-	  struct ucontext uc;						\
++	  siginfo_t info;						\
++	  ucontext_t uc;						\
+ 	} *rt_ = (CONTEXT)->cfa;					\
+ 	sc_ = (struct sigcontext *) &rt_->uc.uc_mcontext;		\
+       }									\
+--- a/gcc/config.gcc
++++ b/gcc/config.gcc
+@@ -348,6 +348,13 @@
+ 	;;
+ esac
+ 
++# musl is built without a shared library or dynamic loader here.
++case ${target} in
++i[34567]86-musl-linux*)
++	tm_defines="${tm_defines} MUSL_STATIC_ONLY=1"
++	;;
++esac
++
+ # Common parts for widely ported systems.
+ case ${target} in
+ *-*-darwin*)
+--- a/gcc/gcc.c
++++ b/gcc/gcc.c
+@@ -801,6 +801,10 @@
+ 
+ static const char *const multilib_defaults_raw[] = MULTILIB_DEFAULTS;
+ 
++#if !defined (DRIVER_SELF_SPECS) && defined (MUSL_STATIC_ONLY)
++/* Always link static, also with -rdynamic or next to a libfoo.so.  */
++#define DRIVER_SELF_SPECS "%{!shared:%{!static:%{!r:-static}}}"
++#endif
+ #ifndef DRIVER_SELF_SPECS
+ #define DRIVER_SELF_SPECS ""
+ #endif
+--- a/gcc/gthr-posix.h
++++ b/gcc/gthr-posix.h
+@@ -50,6 +50,13 @@
+ #define __GTHREAD_MUTEX_INIT PTHREAD_MUTEX_INITIALIZER
+ #define __GTHREAD_ONCE_INIT PTHREAD_ONCE_INIT
+ 
++/* In a static musl program weak references would leave some of the pthread
++   functions out, and then call them through a null pointer.  */
++#if !defined(__GLIBC__) && !defined(__UCLIBC__)
++#undef GTHREAD_USE_WEAK
++#define GTHREAD_USE_WEAK 0
++#endif
++
+ #if SUPPORTS_WEAK && GTHREAD_USE_WEAK
+ 
+ #pragma weak pthread_once
+--- a/libstdc++-v3/configure.host
++++ b/libstdc++-v3/configure.host
+@@ -224,6 +224,13 @@
+     ;;
+ esac
+ 
++# musl has none of the glibc ctype internals that os/gnu-linux needs.
++case "${host}" in
++  *-musl-linux*)
++    os_include_dir="os/generic"
++    ;;
++esac
++
+ # Set any OS-dependent and CPU-dependent bits.
+ # THIS TABLE IS SORTED.  KEEP IT THAT WAY.
+ case "${host}" in
+--- a/libstdc++-v3/libmath/stubs.c
++++ b/libstdc++-v3/libmath/stubs.c
+@@ -33,6 +33,9 @@
+ /* For targets which do not have support for long double versions,
+    we use the crude approximation.  We'll do better later.  */
+ 
++/* musl is a Linux C library without a macro of its own.  It has all of these
++   functions, and in a static link these copies would clash with them.  */
++#if !defined(__linux__) || defined(__GLIBC__) || defined(__UCLIBC__)
+ 
+ #ifndef HAVE_ACOSF
+ float
+@@ -436,3 +439,5 @@
+   return tanh((double) x);
+ }
+ #endif
++
++#endif /* not musl */
+--- a/libstdc++-v3/src/Makefile.in
++++ b/libstdc++-v3/src/Makefile.in
+@@ -712,8 +712,10 @@
+ 	toolexeclibdir=$(glibcxx_toolexeclibdir)/debug install)
+ 
+ install-exec-local:
+-	$(AR) cru libstdc++_pic.a .libs/*.o $(top_builddir)/libsupc++/*.o
+-	$(INSTALL_DATA) libstdc++_pic.a $(DESTDIR)$(toolexeclibdir)
++	@if ls .libs/*.o > /dev/null 2>&1 ; then \
++		$(AR) cru libstdc++_pic.a .libs/*.o $(top_builddir)/libsupc++/*.o && \
++		$(INSTALL_DATA) libstdc++_pic.a $(DESTDIR)$(toolexeclibdir) ; \
++	else echo "static only: no libstdc++_pic.a" ; fi
+ 
+ # Tell versions [3.59,3.63) of GNU make to not export all variables.
+ # Otherwise a system limit (for SysV at least) may be exceeded.

@@ -1,0 +1,64 @@
+i386-musl: a small cross compiler for static i386 Linux programs
+================================================================
+
+gcc 3.4.3 (C only), binutils 2.19.1, musl 1.2.6
+libX11 1.0.3, libXext 1.0.2, libXrender 0.9.2, zlib 1.2.5
+
+Unpack it anywhere.  Nothing is installed in the system and no chroot is needed.
+
+    make CC=/path/i386-musl/bin/i386-musl-gcc
+
+or, shorter, with the bin directory in PATH:
+
+    export PATH=/path/i386-musl/bin:$PATH
+    make CC=i386-musl-gcc
+    make CC=i386-musl-gcc OBJCOPY=i386-musl-objcopy AR=i386-musl-ar
+
+Always run "make clean" first when the last build was with another compiler.
+
+"Cross compiling" only means that the compiler makes programs for another system
+(i386 with musl) than the one it runs on.  Here the programs run on your own
+machine too, so you can test them at once.
+
+* Programs are always static, -static is not needed.
+* For small programs:  -Os -ffunction-sections -fdata-sections
+  and when linking:    -Wl,--gc-sections -s
+* Headers and libraries are in i386-musl-linux-gnu/sysroot/usr.  Put more
+  libraries there with  make DESTDIR=.../sysroot install
+* Programs with a configure script:
+      CONFIG_SITE=/path/i386-musl/config.site CC=i386-musl-gcc \
+      ./configure --host=i386-musl-linux-gnu --build=i486-pc-linux-gnu \
+          --prefix=/usr --disable-shared
+
+The small libX11
+----------------
+libX11 is built with patches/x11/100-tiny.patch, which makes every X program about
+520 kb smaller.  What is gone:
+
+* input methods (XOpenIM fails) and locales (XSupportsLocale is False,
+  XCreateFontSet fails).  Text and keys are Latin 1: XLookupString gives one
+  byte for the letters of western Europe and nothing for others.  The keysym
+  is always right, also for other alphabets.
+* names of keys outside Latin 1 in XStringToKeysym and XKeysymToString
+* device independent colours (Xcms: "CIELab:..." and "rgbi:...").  Colour names,
+  #rrggbb and, in XParseColor, rgb:rr/gg/bb work.
+* the XKB functions, except XkbSetDetectableAutoRepeat.  AltGr, dead keys (as the
+  accent alone), several layouts and layout changes work without them.  With two
+  layouts, AltGr can give the characters of the other one on keys that have
+  none of their own.  "undefined reference to Xkb..." -> build with TINY=xkb.
+* DNS.  DISPLAY can have an IPv4 address, localhost (ssh -X) or a name from
+  /etc/hosts.  No IPv6.
+* XDM-AUTHORIZATION-1 logins.  MIT-MAGIC-COOKIE-1 (xauth, ssh -X) works.
+* the file XErrorDB: X errors show the number of the request, not its name
+
+Build with TINY=no for the full library, QUIET=yes to drop the X error
+messages as well.
+
+Licenses
+--------
+What ends up in your programs: musl (MIT), libX11, libXext, libXrender, libXau,
+libXdmcp (MIT/X11 style) and zlib (zlib license).  The texts are in licenses/;
+add those of the libraries a program uses to what you distribute.  gcc and
+binutils are GPL, but that does not reach the programs they compile: libgcc
+has a special exception.  The kernel headers (linux/, asm/, sound/...) are GPL-2
+with a note that normal use by programs is not covered.

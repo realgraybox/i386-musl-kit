@@ -1,0 +1,15 @@
+--- a/include/features.h
++++ b/include/features.h
+@@ -1,6 +1,12 @@
+ #ifndef _FEATURES_H
+ #define _FEATURES_H
+ 
++/* As in musl 1.2.3 and older: _GNU_SOURCE also gives the lseek64, stat64,
++   off64_t... names.  Software from before 2010 depends on that.  */
++#if defined(_GNU_SOURCE) && !defined(_LARGEFILE64_SOURCE)
++#define _LARGEFILE64_SOURCE 1
++#endif
++
+ #if defined(_ALL_SOURCE) && !defined(_GNU_SOURCE)
+ #define _GNU_SOURCE 1
+ #endif

@@ -1,0 +1,29 @@
+--- a/src/misc/getopt.c
++++ b/src/misc/getopt.c
+@@ -7,7 +7,7 @@
+ #include "locale_impl.h"
+ #include "stdio_impl.h"
+ 
+-char *optarg;
++/* optarg is in optarg.c */
+ int optind=1, opterr=1, optopt, __optpos, __optreset=0;
+ 
+ #define optpos __optpos
+--- /dev/null
++++ b/src/misc/optarg.c
+@@ -0,0 +1,6 @@
++#include <unistd.h>
++
++/* In a file of its own: old GNU getopt.c has a common (uninitialized) optarg,
++ * and ld then loads whatever defines it here.  Next to getopt() that would
++ * load a second getopt() as well, and the link fails.  */
++char *optarg;
+--- a/src/string/mempcpy.c
++++ b/src/string/mempcpy.c
+@@ -5,3 +5,6 @@
+ {
+ 	return (char *)memcpy(dest, src, n) + n;
+ }
++
++/* name used by the regex.c in old GNU packages */
++weak_alias(mempcpy, __mempcpy);
