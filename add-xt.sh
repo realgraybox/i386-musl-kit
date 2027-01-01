@@ -37,7 +37,8 @@ esac
 mkdir -p "$W/log"
 LOG=$W/log
 export PATH="$PREFIX/bin:$PATH"
-unset CPPFLAGS LDFLAGS C_INCLUDE_PATH CPATH LIBRARY_PATH
+unset CPPFLAGS LDFLAGS C_INCLUDE_PATH CPATH LIBRARY_PATH \
+	PKG_CONFIG PKG_CONFIG_PATH
 export CFLAGS="-Os -fomit-frame-pointer -ffunction-sections -fdata-sections"
 export CC=$T-gcc AR=$T-ar RANLIB=$T-ranlib CC_FOR_BUILD=$HOSTCC
 export CONFIG_SITE="$PREFIX/config.site"
