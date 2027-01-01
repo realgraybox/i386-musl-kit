@@ -72,7 +72,7 @@ diff -urN a/src/FreeCmap.c b/src/FreeCmap.c
  }
 diff -urN a/src/GetColor.c b/src/GetColor.c
 --- a/src/GetColor.c	2006-06-30 04:43:20.000000000 +0200
-+++ b/src/GetColor.c	2026-12-29 08:15:16.283006056 +0100
++++ b/src/GetColor.c	2027-01-01 13:48:34.713185147 +0100
 @@ -46,7 +46,7 @@
      long nbytes;
      xAllocNamedColorReply rep;
@@ -82,11 +82,22 @@ diff -urN a/src/GetColor.c b/src/GetColor.c
      XcmsCCC ccc;
      XcmsColor cmsColor_exact;
      Status ret;
-@@ -76,7 +76,7 @@
+@@ -76,7 +76,18 @@
  	    break;
  	}
      }
 -
++#else
++    /* the server only knows names: #rrggbb and rgb:r/g/b are for XParseColor */
++    if (*colorname == '#' || strchr(colorname, ':')) {
++	if (!XParseColor(dpy, cmap, colorname, exact_def))
++	    return 0;
++	*hard_def = *exact_def;
++	if (!XAllocColor(dpy, cmap, hard_def))
++	    return 0;
++	exact_def->pixel = hard_def->pixel;
++	return 1;
++    }
 +#endif
      /*
       * Xcms and i18n approach failed.
@@ -365,7 +376,7 @@ diff -urN a/src/KeyBind.c b/src/KeyBind.c
 +#endif
 diff -urN a/src/LookupCol.c b/src/LookupCol.c
 --- a/src/LookupCol.c	2006-06-30 04:43:20.000000000 +0200
-+++ b/src/LookupCol.c	2026-12-29 08:15:16.221205134 +0100
++++ b/src/LookupCol.c	2027-01-01 13:48:34.719989430 +0100
 @@ -46,6 +46,7 @@
  	register int n;
  	xLookupColorReply reply;
@@ -374,11 +385,19 @@ diff -urN a/src/LookupCol.c b/src/LookupCol.c
  	XcmsCCC ccc;
  	XcmsColor cmsColor_exact;
  
-@@ -73,7 +74,7 @@
+@@ -73,7 +74,15 @@
  		break;
  	    }
  	}
 -
++#else
++	/* the server only knows names */
++	if (*spec == '#' || strchr(spec, ':')) {
++	    if (!XParseColor(dpy, cmap, spec, def))
++		return 0;
++	    *scr = *def;
++	    return 1;
++	}
 +#endif
  	/*
  	 * Xcms and i18n methods failed, so lets pass it to the server
@@ -550,7 +569,7 @@ diff -urN a/src/ParseCol.c b/src/ParseCol.c
  	 * for parsing.
 diff -urN a/src/StNColor.c b/src/StNColor.c
 --- a/src/StNColor.c	2006-06-30 04:43:20.000000000 +0200
-+++ b/src/StNColor.c	2026-12-29 08:15:16.375625370 +0100
++++ b/src/StNColor.c	2027-01-01 13:48:34.745185148 +0100
 @@ -44,10 +44,12 @@
  {
      unsigned int nbytes;
@@ -565,11 +584,21 @@ diff -urN a/src/StNColor.c b/src/StNColor.c
      /*
       * Let's Attempt to use Xcms approach to Parse Color
       */
-@@ -64,7 +66,7 @@
+@@ -64,7 +66,17 @@
  	 * name.  Thus pass name to the X Server.
  	 */
      }
 -
++#else
++    /* the server only knows names */
++    if (*name == '#' || strchr(name, ':')) {
++	if (XParseColor(dpy, cmap, name, &scr_def)) {
++	    scr_def.pixel = pixel;
++	    scr_def.flags = flags;
++	    XStoreColor(dpy, cmap, &scr_def);
++	}
++	return 0;
++    }
 +#endif
      /*
       * The Xcms and i18n methods failed, so lets pass it to the server
