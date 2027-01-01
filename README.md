@@ -6,6 +6,7 @@ put anywhere: no chroot, nothing installed in the system.
 
 - gcc 3.4.3 (C only), binutils 2.19.1, [musl](https://musl.libc.org) 1.2.6
 - libX11 1.0.3, made much smaller, with libXext, libXrender and zlib
+- Optional: [Xt, Xaw, Xmu and Xpm](#xt-and-xaw) for older X programs
 - About 3 minutes to build, with a current gcc or with itself
 - Built with itself, the compiler is static too and runs on any x86 Linux
 
@@ -54,6 +55,23 @@ For a compiler that is static itself, build a second time with the first one:
 [USAGE](USAGE) has the rest: flags for small programs, `configure`, adding
 libraries. It is also in the finished folder, as README.
 
+## Xt and Xaw
+
+For programs that use the X toolkit, a second script adds libXt, libXmu, libXaw
+(the Athena widgets), libXpm, libSM and libICE to the finished toolchain. It takes
+less than a minute and downloads nothing.
+
+    ./add-xt.sh                     # or: ./add-xt.sh /path/i386-musl
+
+libSM and libICE are only needed to talk to the session manager of a desktop.
+Normally a small stand-in takes their place, which saves 58 to 72 KB in every
+program. `SESSION=yes ./add-xt.sh` builds the real ones.
+
+| Static program, stripped | Size |
+|---|---|
+| A window with one Xaw button | 424 KB |
+| [chimera](https://github.com/realgraybox/chimera-1.70p1_reborn), a web browser | 791 KB |
+
 ## The small libX11
 
 A normal static libX11 adds more than 500 KB to every program, mostly locale
@@ -69,9 +87,9 @@ Latin-1), DNS and IPv6 for `DISPLAY`, and a few more. [USAGE](USAGE) has the lis
 
 - C only. gcc 3.4 knows C99, but not C11 or newer.
 - i386 only.
-- **libX11 and the other X libraries are from 2006** and do not have the security
+- **libX11, libXext and libXrender are from 2006** and do not have the security
   fixes made since. They trust the X server: do not connect to one you do not
-  trust.
+  trust. The libraries from `add-xt.sh` are current ones.
 - musl has its known fixes up to November 2026 for qsort (CVE-2026-40200), iconv
   (CVE-2026-6042), number parsing and DNS as patches.
 - zlib 1.2.5 is from 2010 and also has known bugs that were fixed later. For
@@ -80,12 +98,14 @@ Latin-1), DNS and IPv6 for `DISPLAY`, and a few more. [USAGE](USAGE) has the lis
 ## What is where
 
     build.sh              the script
+    add-xt.sh             adds Xt, Xaw, Xmu, Xpm, SM and ICE
     config.site           answers for old configure scripts
     patches/binutils      objcopy: an empty section from /dev/null
     patches/gcc           from Buildroot; 900-musl.patch is new
     patches/musl          1xx: help for old programs; 2xx: fixes from musl's git
     patches/x11           the small libX11
     patches/x11-quiet     for QUIET=yes
+    patches/xt            for add-xt.sh, with the stand-in for SM and ICE
     sources               see sources/README.md
 
 ## Credits and license

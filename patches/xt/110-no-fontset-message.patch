@@ -1,0 +1,13 @@
+--- a/Xt/src/Converters.c
++++ b/Xt/src/Converters.c
+@@ -1053,9 +1053,7 @@
+     if (f != NULL)
+         goto Done;
+ 
+-    XtAppWarningMsg(XtDisplayToApplicationContext(dpy),
+-                    "noFont", "cvtStringToFontSet", XtCXtToolkitError,
+-                    "Unable to load any usable fontset", NULL, NULL);
++    /* no message: the small libX11 has no font sets, and the widgets use a font */
+ 
+     return False;
+ }

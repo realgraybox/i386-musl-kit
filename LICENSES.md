@@ -8,6 +8,7 @@ An overview, not legal advice. The license texts themselves decide.
 |---|---|---|
 | musl | MIT | `sources/musl-1.2.6/COPYRIGHT` |
 | libX11, libXext, libXrender, libXau, libXdmcp, X headers | MIT/X11 style | `COPYING` in `sources/x11-libs/*` |
+| libXt, libXmu, libXaw, libXpm, libSM, libICE, only with `add-xt.sh` | MIT/X11 style | `COPYING` in `sources/xt-libs/*` |
 | zlib, only with `-lz` | zlib | `sources/zlib-1.2.5/README` |
 | libgcc | GPL-2 with an exception: linking it in does not put your program under the GPL | in the gcc sources |
 
@@ -22,13 +23,13 @@ normal system calls are not covered.
 
 | Part | License |
 |---|---|
-| `build.sh`, `config.site`, documentation | zlib, `LICENSE` |
+| `build.sh`, `add-xt.sh`, `config.site`, `patches/xt/nosession.c`, documentation | zlib, `LICENSE` |
 | `patches/gcc`, `patches/binutils` | as gcc and binutils: GPL-2 or later, or the license of the file changed |
 | `patches/musl` | MIT, as musl |
-| `patches/x11`, `patches/x11-quiet` | as libX11: MIT/X11 style |
+| `patches/x11`, `patches/x11-quiet`, `patches/xt/*.patch` | as the X libraries: MIT/X11 style |
 | `sources/*` | their own, see above |
 
-The build tools in `sources/x11-libs` (`configure`, `ltmain.sh`, `config.guess` ...) are
+The build tools in `sources/x11-libs` and `sources/xt-libs` (`configure`, `ltmain.sh`, `config.guess` ...) are
 from the GNU autotools, with their usual exceptions.
 
 ## If you pass on the finished toolchain

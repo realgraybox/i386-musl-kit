@@ -9,6 +9,7 @@ downloads into this directory.
 | `zlib-1.2.5` | the 1.2.5 release from github.com/madler/zlib |
 | `linux-headers-2.6.25.16` | the installed headers of Linux 2.6.25.16, slightly changed so that they do not clash with musl |
 | `x11-libs` | X.Org, see below |
+| `xt-libs` | X.Org through OpenBSD, see the end. Only for `add-xt.sh` |
 
 The X.Org modules are from the mirror at
 [github.com/freedesktop-unofficial-mirror](https://github.com/freedesktop-unofficial-mirror).
@@ -31,3 +32,19 @@ that autoconf, automake and libtool are not needed for building.
 | `X11` | xorg__lib__libX11 | libX11-1_0_3 | `99c711707ad0` |
 | `Xext` | xorg__lib__libXext | libXext-1.0.2-5-g5243b3f | `5243b3f7d462` |
 | `Xrender` | xorg__lib__libXrender | libXrender-0.9.2 | `9fc870a4b68c` |
+
+## xt-libs
+
+From [github.com/openbsd/xenocara](https://github.com/openbsd/xenocara), `lib/` at commit
+`b8aa64a9e455c330ca7089598eef7c932dc670d2` (31 December 2026): X.Org's releases with
+OpenBSD's own changes. The manuals, specifications, tests and change logs are left out;
+the code is unchanged.
+
+| Directory | Version |
+|---|---|
+| `ICE` | 1.1.2 |
+| `SM` | 1.2.6 |
+| `Xt` | 1.3.1 |
+| `Xmu` | 1.3.1 |
+| `Xpm` | 3.5.20 |
+| `Xaw` | 1.0.16 |

@@ -1,0 +1,24 @@
+--- a/Xfuncproto.h	2027-01-01 13:49:12.317182079 +0100
++++ b/Xfuncproto.h	2027-01-01 13:49:12.352372415 +0100
+@@ -115,4 +115,21 @@
+ # define _X_DEPRECATED
+ #endif
+ 
++/* names from newer versions of this file, which newer libraries use */
++#ifndef _X_NORETURN
++# if defined(__GNUC__)
++#  define _X_NORETURN	__attribute__((noreturn))
++#  define _X_UNUSED	__attribute__((__unused__))
++#  define _X_RESTRICT_KYWD	__restrict__
++# else
++#  define _X_NORETURN
++#  define _X_UNUSED
++#  define _X_RESTRICT_KYWD
++# endif
++# define _X_COLD
++# define _X_NOTSAN
++# define _X_NONSTRING
++# define _X_FALLTHROUGH	((void) 0)
++#endif
++
+ #endif /* _XFUNCPROTO_H_ */
